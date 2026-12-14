@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Timer: Pomodoro &amp; Stats</title>
+<style>
+/* Mergify Design Standard v1 tokens (kit/web/tokens.css) — values only;
+   per-app accent seed: warm amber (focus/productivity), teal reserved for
+   break phases. */
+:root{
+  --bg:#0b1017; --surface:#111927; --surface-1:#16202f; --surface-2:#1b2839; --surface-3:#22334a;
+  --on-surface:#e6eef7; --on-variant:#9db0c5; --outline:#2c3e55;
+  --primary:#f5a524; --primary-ink:#2a1503; --primary-dim:rgba(245,165,36,.14);
+  --accent-grad:linear-gradient(135deg,#f59e0b,#fbbf24 55%,#fb923c);
+  --break:#2dd4bf; --break-dim:rgba(45,212,191,.13);
+  --success:#34d399; --warning:#fbbf24;
+  --danger:#f87171; --danger-dim:rgba(248,113,113,.13); --danger-solid:#d13438; --danger-solid-ink:#ffffff;
+  --scrim:rgba(3,7,12,.62);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
+  --page-pad:var(--sp-4); --tap-min:44px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:28px; --r-full:999px;
+  --el-1:0 1px 2px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.22);
+  --el-2:0 4px 10px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.25);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:28px; --lh-display:34px; --fs-title:20px; --lh-title:26px;
+  --fs-heading:16px; --lh-heading:22px; --fs-body:15px; --lh-body:21px;
+  --fs-label:13px; --lh-label:18px; --fs-caption:12px; --lh-caption:16px;
+  --dur-1:90ms; --dur-2:160ms; --dur-3:240ms; --dur-4:320ms; --dur-5:480ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-emph-decelerate:cubic-bezier(0.05,0.7,0.1,1);
+  --ease-spring:cubic-bezier(0.34,1.35,0.44,1);
+  --nav-h:64px; --sat:0px; --sab:0px;
+}
+[data-theme="light"]{
+  --bg:#f4f7fa; --surface:#ffffff; --surface-1:#eef3f8; --surface-2:#e5edf4; --surface-3:#d9e4ef;
+  --on-surface:#12202f; --on-variant:#4d627a; --outline:#c3d2e0;
+  --primary:#b45309; --primary-ink:#ffffff; --primary-dim:rgba(180,83,9,.12);
+  --break:#0d9488; --break-dim:rgba(13,148,136,.12);
+  --scrim:rgba(18,32,47,.45);
+  --el-1:0 1px 2px rgba(18,32,47,.08),0 1px 6px rgba(18,32,47,.06);
+  --el-2:0 4px 10px rgba(18,32,47,.1),0 2px 4px rgba(18,32,47,.07);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scrollbar-color:var(--surface-3) var(--bg)}
+body{background:var(--bg); color:var(--on-surface); font-family:var(--font);
+  font-size:var(--fs-body); line-height:var(--lh-body); -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + var(--sab) + 12px)}
+button{font-family:inherit; cursor:pointer}
+input,select,textarea{font-family:inherit}
+.view{display:none; padding:calc(var(--sat) + 14px) var(--page-pad) 8px; max-width:640px; margin:0 auto}
+.view.on{display:block; animation:vin var(--dur-3) var(--ease-standard)}
+@keyframes vin{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important; transition-duration:.001s !important}
+}
+/* header / hero */
+.brand{display:flex; align-items:center; gap:12px; margin:6px 0 4px}
+.mark{width:52px; height:52px; flex:0 0 52px}
+.brand h1{font-size:24px; line-height:30px; font-weight:700; letter-spacing:.2px}
+.brand .sub{color:var(--on-variant); font-size:var(--fs-label); line-height:var(--lh-label)}
+.hero{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-2xl);
+  padding:22px 20px; margin:14px 0; box-shadow:var(--el-2); position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -20% auto auto; width:280px; height:280px;
+  border-radius:50%; background:radial-gradient(circle, rgba(245,165,36,.20), transparent 65%)}
+.hero h2{font-size:var(--fs-display); line-height:var(--lh-display); font-weight:700; margin-bottom:8px; position:relative}
+.hero p{color:var(--on-variant); position:relative}
+.card{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:16px; margin:12px 0; box-shadow:var(--el-1)}
+.card h3{font-size:var(--fs-heading); line-height:var(--lh-heading); margin-bottom:6px}
+.card p{color:var(--on-variant)}
+.card p + p{margin-top:8px}
+.sec{font-size:var(--fs-label); font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--on-variant); margin:22px 0 8px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--tap-min);
+  padding:10px 18px; border-radius:var(--r-full); border:1px solid var(--outline);
+  background:var(--surface-2); color:var(--on-surface); font-size:var(--fs-body); font-weight:600;
+  transition:transform var(--dur-1) var(--ease-standard), background var(--dur-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent-grad); color:var(--primary-ink); border-color:transparent}
+.btn.block{display:flex; width:100%}
+.btn.danger{background:var(--danger-dim); color:var(--danger); border-color:transparent}
+.btn:disabled{opacity:.45; cursor:default}
+.btn.sm{min-height:38px; padding:6px 14px; font-size:var(--fs-label)}
+.chiprow{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.chip{min-height:40px; padding:8px 14px; border-radius:var(--r-full); border:1px solid var(--outline);
+  background:var(--surface-1); color:var(--on-surface); font-size:var(--fs-label); font-weight:600}
+.chip.sel{background:var(--primary-dim); border-color:var(--primary); color:var(--primary)}
+.chip.brk.sel{background:var(--break-dim); border-color:var(--break); color:var(--break)}
+.protag{font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--warning); color:#231a00;
+  border-radius:var(--r-full); padding:2px 7px; vertical-align:2px; margin-left:6px}
+.freetag{font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--primary-dim); color:var(--primary);
+  border-radius:var(--r-full); padding:2px 7px; vertical-align:2px; margin-left:6px}
+.tagpill{font-size:10px; font-weight:800; letter-spacing:.06em; background:var(--surface-3); color:var(--on-surface);
+  border-radius:var(--r-full); padding:2px 8px; margin-left:6px; vertical-align:2px}
+/* player */
+.stage{display:flex; flex-direction:column; align-items:center; padding-top:10px}
+.ringwrap{width:min(72vw,300px); height:min(72vw,300px); position:relative; margin:18px 0 6px}
+.ringdisc{position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 38% 32%, #2a2118, #171310 70%);
+  border:2px solid var(--outline); box-shadow:var(--el-2)}
+[data-theme="light"] .ringdisc{background:radial-gradient(circle at 38% 32%, #fff7ea, #f3e3c8 70%)}
+.ringcore{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 18px}
+.ringcore .phase{font-size:15px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--primary)}
+.ringcore .phase.brk{color:var(--break)}
+.ringcore .count{font-size:64px; font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums}
+.ringcore .cyc{font-size:var(--fs-label); color:var(--on-variant)}
+.prog{width:100%; height:6px; border-radius:var(--r-full); background:var(--surface-2); overflow:hidden; margin:14px 0 4px}
+.prog i{display:block; height:100%; width:0%; background:var(--accent-grad); border-radius:var(--r-full)}
+.prog i.brk{background:var(--break)}
+.stage .elapsed{color:var(--on-variant); font-size:var(--fs-label)}
+.pcontrols{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center}
+/* nav */
+.tabbar{position:fixed; left:0; right:0; bottom:0; height:calc(var(--nav-h) + var(--sab));
+  padding-bottom:var(--sab); background:var(--surface); border-top:1px solid var(--outline);
+  display:flex; z-index:40}
+.tabbar button{flex:1; background:none; border:0; color:var(--on-variant); font-size:11px; font-weight:700;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:var(--nav-h)}
+.tabbar button svg{width:23px; height:23px}
+.tabbar button.sel{color:var(--primary)}
+.backbar{display:flex; align-items:center; margin-bottom:6px}
+.backbtn{display:inline-flex; align-items:center; gap:2px; min-height:var(--tap-min); padding:6px 12px 6px 4px;
+  background:none; border:0; color:var(--primary); font-size:var(--fs-body); font-weight:700}
+.backbtn svg{width:22px; height:22px}
+/* lists, rows, forms */
+.row{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface);
+  border:1px solid var(--outline); border-radius:var(--r-lg); padding:14px 16px; margin:8px 0; color:var(--on-surface)}
+.row .grow{flex:1; min-width:0}
+.row .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.row svg.chev{width:20px; height:20px; color:var(--on-variant); flex:0 0 20px}
+.sess{display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--outline);
+  border-radius:var(--r-lg); padding:12px 14px; margin:8px 0; width:100%; text-align:left; color:var(--on-surface)}
+.sess .grow{flex:1; min-width:0}
+.sess .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.sess .note{color:var(--on-variant); font-size:var(--fs-label); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.iconbtn{min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+  background:none; border:0; color:var(--on-variant); border-radius:var(--r-md)}
+.iconbtn svg{width:20px; height:20px}
+.statgrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:12px 0}
+.stat{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg); padding:12px 10px; text-align:center}
+.stat .n{font-size:22px; font-weight:800}
+.stat .l{font-size:11px; color:var(--on-variant); font-weight:700; letter-spacing:.04em; text-transform:uppercase}
+.bars{display:flex; align-items:flex-end; gap:4px; height:110px; margin:10px 0 4px}
+.bars .b{flex:1; background:var(--surface-3); border-radius:4px 4px 0 0; position:relative; min-height:3px}
+.bars .b.hot{background:var(--primary)}
+.barlabels{display:flex; gap:4px}
+.barlabels span{flex:1; text-align:center; font-size:10px; color:var(--on-variant)}
+.field{margin:12px 0}
+.field label{display:block; font-size:var(--fs-label); font-weight:700; color:var(--on-variant); margin-bottom:6px}
+.field input[type=text]{width:100%; min-height:48px; background:var(--surface-2); border:1px solid var(--outline);
+  border-radius:var(--r-md); color:var(--on-surface); font-size:var(--fs-body); padding:10px 12px}
+.field textarea{width:100%; min-height:84px; background:var(--surface-2); border:1px solid var(--outline);
+  border-radius:var(--r-md); color:var(--on-surface); font-size:var(--fs-body); padding:10px 12px; resize:vertical}
+.stepper{display:flex; align-items:center; gap:10px}
+.stepper button{width:48px; height:48px; border-radius:50%; border:1px solid var(--outline);
+  background:var(--surface-2); color:var(--on-surface); font-size:22px; font-weight:700}
+.stepper .val{flex:1; text-align:center; font-size:18px; font-weight:700}
+.durrow{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--outline)}
+.durrow:last-child{border-bottom:0}
+.durrow .grow{flex:1; min-width:0}
+.durrow .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.durrow .stepper button{width:44px; height:44px; font-size:20px}
+.durrow .stepper .val{flex:0 0 74px; font-size:16px}
+.toggle{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; color:var(--on-surface);
+  padding:12px 0; text-align:left}
+.toggle .grow{flex:1}
+.toggle .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.sw{width:52px; height:30px; border-radius:var(--r-full); background:var(--surface-3); position:relative; flex:0 0 52px; transition:background var(--dur-2)}
+.sw::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+  background:var(--on-surface); transition:transform var(--dur-2) var(--ease-spring)}
+.toggle[aria-checked="true"] .sw{background:var(--primary)}
+.toggle[aria-checked="true"] .sw::after{transform:translateX(22px)}
+.status-line{font-size:var(--fs-label); margin:8px 0 0; min-height:18px; color:var(--on-variant)}
+.status-line.err{color:var(--danger)}
+.status-line.ok{color:var(--success)}
+ol.howto{margin:8px 0 0 20px; color:var(--on-variant)}
+ol.howto li{margin:6px 0}
+ol.howto b{color:var(--on-surface)}
+.guide-sec{margin:14px 0}
+.guide-sec h4{font-size:var(--fs-heading); margin-bottom:4px}
+.guide-sec p{color:var(--on-variant)}
+.toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + var(--sab) + 18px); transform:translateX(-50%) translateY(20px);
+  background:var(--surface-3); color:var(--on-surface); padding:11px 18px; border-radius:var(--r-full);
+  font-size:var(--fs-label); font-weight:600; opacity:0; pointer-events:none; transition:all var(--dur-3) var(--ease-standard);
+  z-index:60; box-shadow:var(--el-2); max-width:88vw; text-align:center}
+.toast.show{opacity:1; transform:translateX(-50%)}
+.small{font-size:var(--fs-label); color:var(--on-variant)}
+.center{text-align:center}
+.mt{margin-top:14px}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME / LANDING ============ -->
+<section class="view" id="v-home">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 108 108" aria-hidden="true"><path d="M54 15 A39 39 0 0 0 15 54 A39 39 0 0 0 54 93 A39 39 0 0 0 93 54" fill="none" stroke="#f5a524" stroke-width="10" stroke-linecap="round"/><circle cx="54" cy="54" r="8" fill="#fbbf24"/></svg>
+    <div><h1>Focus Timer</h1><div class="sub">Pomodoro timer — pay once, no subscription</div></div>
+  </div>
+  <div class="hero">
+    <h2>Focus, one block at a time.</h2>
+    <p>Focus Timer runs the classic rhythm — a block of focused work, a short break, repeat, with a longer break every few blocks. Every finished block is written to your history, with tags, notes and honest stats. No account, no ads, and no subscription: the whole app unlocks once, for $0.99.</p>
+    <div class="chiprow" style="margin-top:14px">
+      <button class="btn primary" id="cta-start">Start focusing</button>
+      <button class="btn" id="cta-guide">How it works</button>
+    </div>
+  </div>
+  <div class="statgrid" id="home-stats">
+    <div class="stat"><div class="n" id="hs-streak">0</div><div class="l">Day streak</div></div>
+    <div class="stat"><div class="n" id="hs-today">0m</div><div class="l">Focus today</div></div>
+    <div class="stat"><div class="n" id="hs-blocks">0</div><div class="l">Blocks done</div></div>
+  </div>
+  <div class="card">
+    <h3>What Focus Timer does, in plain words</h3>
+    <p>You choose how long a focus block runs — 25 minutes is the classic — and how long the breaks are. Start the timer and work until it tells you to stop; then take the break while it times that too. After a few blocks you get a longer break. The timer keeps true time even with the screen off, because it reads the clock, not a ticking counter.</p>
+    <p>Each finished block lands in your history with the time you actually focused. Tag blocks by what they were — Work, Study, Writing, your own words in a note — and the stats view shows where your hours really went: today, this week, your streak, your best days. Everything is stored on this phone only. The app holds no internet permission at all.</p>
+  </div>
+  <div class="card">
+    <h3>Free vs Pro — the honest split</h3>
+    <p><b>Free, forever:</b> the standard 25-minute focus block with 5-minute breaks and a 15-minute long break, as many rounds as you like, and today's sessions with today's total. The timer itself is never limited and never shows an ad.</p>
+    <p><b>Pro — $0.99, once:</b> your own focus and break lengths, session tags and notes, your complete history (not just today), the full stats view, and export/backup of everything as plain files you own. One payment, yours for good — no subscription, no trial, no account.</p>
+    <button class="btn mt" id="cta-pro">See Pro</button>
+  </div>
+  <div class="card">
+    <h3>How to use Focus Timer</h3>
+    <ol class="howto">
+      <li><b>Open the Focus tab</b> and pick how many blocks you want to run.</li>
+      <li><b>Tag the session</b> if you like — Work, Study, Writing — so the stats mean something later.</li>
+      <li><b>Tap Start.</b> Work until the timer ends the block for you.</li>
+      <li><b>Take the break</b> when it starts — the timer runs that too, and calls you back.</li>
+      <li><b>Pause or end any time.</b> A block you stop early still counts the minutes you actually focused, once it passes a minute.</li>
+      <li><b>Check the History tab</b> to see today's blocks, your streak, and — with Pro — the whole record and stats.</li>
+    </ol>
+  </div>
+  <p class="small center mt">Focus Timer v1.0.0 · Mergify Studios · Works fully offline</p>
+</section>
+
+<!-- ============ FOCUS (SETUP) ============ -->
+<section class="view" id="v-focus">
+  <h2 style="font-size:var(--fs-title)">Focus</h2>
+  <p class="small">Set up a run of focus blocks and breaks, then start. The timer keeps true time with the screen off.</p>
+  <div class="sec">How many blocks?</div>
+  <div class="chiprow" id="rounds-chips" role="group" aria-label="Number of focus blocks"></div>
+  <div class="sec">Session tag <span class="protag">PRO</span></div>
+  <p class="small">Tags ride on every block in this run, so your stats can split focus by kind of work. You can change a block's tag later, from History.</p>
+  <div class="chiprow" id="tag-chips" role="group" aria-label="Session tag"></div>
+  <div class="sec">Lengths <span class="protag">PRO</span></div>
+  <div class="card" style="padding:4px 16px" id="dur-card">
+    <div class="durrow"><div class="grow"><b>Focus block</b><div class="meta">The work itself</div></div>
+      <div class="stepper"><button data-dur="focus,-5" aria-label="Focus shorter">−</button><div class="val" id="dv-focus">25 min</div><button data-dur="focus,5" aria-label="Focus longer">+</button></div></div>
+    <div class="durrow"><div class="grow"><b>Short break</b><div class="meta">Between blocks</div></div>
+      <div class="stepper"><button data-dur="short,-1" aria-label="Short break shorter">−</button><div class="val" id="dv-short">5 min</div><button data-dur="short,1" aria-label="Short break longer">+</button></div></div>
+    <div class="durrow"><div class="grow"><b>Long break</b><div class="meta">The real rest</div></div>
+      <div class="stepper"><button data-dur="long,-5" aria-label="Long break shorter">−</button><div class="val" id="dv-long">15 min</div><button data-dur="long,5" aria-label="Long break longer">+</button></div></div>
+    <div class="durrow"><div class="grow"><b>Long break every</b><div class="meta">Blocks before a long break</div></div>
+      <div class="stepper"><button data-dur="every,-1" aria-label="Fewer blocks">−</button><div class="val" id="dv-every">4 blocks</div><button data-dur="every,1" aria-label="More blocks">+</button></div></div>
+  </div>
+  <p class="small" id="plan-summary">4 blocks · 1h 55m with breaks</p>
+  <button class="btn primary block mt" id="btn-start" style="min-height:54px; font-size:17px">Start focusing</button>
+</section>
+
+<!-- ============ PLAYER ============ -->
+<section class="view" id="v-player">
+  <div class="backbar"><button class="backbtn" id="player-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Focus</span></button></div>
+  <div class="stage">
+    <div class="ringwrap">
+      <div class="ringdisc"></div>
+      <div class="ringcore">
+        <div class="phase" id="pl-phase">Focus</div>
+        <div class="count" id="pl-count">25:00</div>
+        <div class="cyc" id="pl-cycle">Block 1 of 4</div>
+      </div>
+    </div>
+    <div class="prog"><i id="pl-bar"></i></div>
+    <div class="elapsed" id="pl-elapsed">0:00 of 1:55:00</div>
+    <div class="pcontrols">
+      <button class="btn" id="pl-pause">Pause</button>
+      <button class="btn" id="pl-skip">End block</button>
+      <button class="btn danger" id="pl-end">End session</button>
+    </div>
+    <p class="small center mt" id="pl-hint">A tone and a tap mark each change — the screen can sleep, the clock cannot drift.</p>
+  </div>
+</section>
+
+<!-- ============ DONE ============ -->
+<section class="view" id="v-done">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Focus</span></button></div>
+  <div class="hero" style="text-align:center">
+    <h2 id="done-title">Run complete</h2>
+    <p id="done-sub">Every block is in your history.</p>
+  </div>
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="done-min">0m</div><div class="l">Focused</div></div>
+    <div class="stat"><div class="n" id="done-blocks">0</div><div class="l">Blocks</div></div>
+    <div class="stat"><div class="n" id="done-streak">0</div><div class="l">Day streak</div></div>
+  </div>
+  <button class="btn primary block mt" id="done-again">Focus again</button>
+  <button class="btn block mt" id="done-history">See my history</button>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="view" id="v-history">
+  <h2 style="font-size:var(--fs-title)">History</h2>
+  <p class="small">Every focus block, on this phone only. Your history is never uploaded.</p>
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="st-streak">0</div><div class="l">Day streak</div></div>
+    <div class="stat"><div class="n" id="st-today">0m</div><div class="l">Focus today</div></div>
+    <div class="stat"><div class="n" id="st-total">0</div><div class="l">Blocks</div></div>
+  </div>
+  <button class="row" id="row-stats"><div class="grow"><b>Stats</b> <span class="protag">PRO</span><div class="meta">Last 14 days, weekly totals, per-tag focus, best streak</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="sec">Today</div>
+  <div id="today-list"></div>
+  <div id="today-empty" class="card hidden"><h3>No blocks yet today</h3><p>Finished focus blocks appear here. Start a run from the Focus tab — even one block starts the day.</p></div>
+  <div class="sec">Earlier</div>
+  <div id="earlier-list"></div>
+  <div id="earlier-locked" class="card hidden"><h3>Full history is part of Pro</h3><p id="earlier-locked-text">Your earlier blocks are saved on this phone. Pro shows the whole record — and the stats that go with it.</p><button class="btn mt" id="btn-earlier-pro">See Pro</button></div>
+  <div class="sec">Your data</div>
+  <button class="btn block" id="btn-export-csv">Export history as CSV <span class="protag">PRO</span></button>
+  <button class="btn block mt" id="btn-backup">Back up everything (JSON) <span class="protag">PRO</span></button>
+  <label class="btn block mt" for="restore-file" style="cursor:pointer">Restore a backup <span class="protag">PRO</span></label>
+  <input type="file" id="restore-file" accept=".json,application/json" class="hidden">
+  <p class="small mt" id="restore-status"></p>
+</section>
+
+<!-- ============ STATS (PRO) ============ -->
+<section class="view" id="v-stats">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>History</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Stats</h2>
+  <div class="sec">Focus minutes — last 14 days</div>
+  <div class="bars" id="stats-bars"></div>
+  <div class="barlabels" id="stats-barlabels"></div>
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="stats-week">0m</div><div class="l">This week</div></div>
+    <div class="stat"><div class="n" id="stats-best">0</div><div class="l">Best streak</div></div>
+    <div class="stat"><div class="n" id="stats-avg">0m</div><div class="l">Avg / day (7d)</div></div>
+  </div>
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="stats-today">0m</div><div class="l">Today</div></div>
+    <div class="stat"><div class="n" id="stats-yday">0m</div><div class="l">Yesterday</div></div>
+    <div class="stat"><div class="n" id="stats-total">0m</div><div class="l">All time</div></div>
+  </div>
+  <div class="sec">Focus by tag</div>
+  <div id="stats-tags"></div>
+</section>
+
+<!-- ============ SESSION DETAIL ============ -->
+<section class="view" id="v-session">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>History</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Focus block</h2>
+  <div class="card">
+    <h3 id="se-when">—</h3>
+    <p id="se-facts">—</p>
+  </div>
+  <div class="sec">Tag <span class="protag">PRO</span></div>
+  <div class="chiprow" id="se-tags"></div>
+  <div class="field"><label for="se-note">Note <span class="protag">PRO</span></label>
+    <textarea id="se-note" maxlength="500" placeholder="What was this block? What got done, what is next?"></textarea></div>
+  <p class="status-line err" id="se-err"></p>
+  <button class="btn primary block mt" id="se-save">Save changes</button>
+  <button class="btn danger block mt" id="se-delete">Delete this block</button>
+</section>
+
+<!-- ============ MORE ============ -->
+<section class="view" id="v-more">
+  <h2 style="font-size:var(--fs-title)">More</h2>
+  <div class="card" id="pro-state-card">
+    <h3 id="pro-state-title">Focus Timer is Free</h3>
+    <p id="pro-state-sub">Pro adds your own lengths, tags and notes, full history, stats and export — $0.99 once, no subscription.</p>
+    <div id="pro-buy-row">
+      <button class="btn primary mt" id="btn-buy">Unlock Pro — $0.99</button>
+      <button class="btn mt" id="btn-restore">Restore purchase</button>
+      <p class="status-line" id="buy-status"></p>
+    </div>
+  </div>
+  <button class="row" id="row-guide"><div class="grow"><b>Guide</b><div class="meta">The method, every screen and Pro, in plain words</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="sec">Settings</div>
+  <div class="card" style="padding:4px 16px">
+    <button class="toggle" id="tg-sound" role="switch" aria-checked="true"><div class="grow"><b>Soft tones</b><div class="meta">A quiet tone when a block or break changes</div></div><span class="sw"></span></button>
+    <button class="toggle" id="tg-haptics" role="switch" aria-checked="true"><div class="grow"><b>Haptic taps</b><div class="meta">A soft vibration at each change</div></div><span class="sw"></span></button>
+    <button class="toggle" id="tg-theme" role="switch" aria-checked="false"><div class="grow"><b>Light theme</b><div class="meta">Dark is the default, and easier at night</div></div><span class="sw"></span></button>
+    <button class="toggle" id="tg-openon" role="switch" aria-checked="false"><div class="grow"><b>Open on Focus</b><div class="meta">Start on the Focus tab instead of Home</div></div><span class="sw"></span></button>
+  </div>
+  <div class="sec">About</div>
+  <div class="card">
+    <p>Focus Timer: Pomodoro &amp; Stats · version 1.0.0 · by Mergify Studios.</p>
+    <p>Your sessions, tags, notes and settings live only on this phone. The app holds no internet permission, shows no ads, and has no account or tracking.</p>
+  </div>
+  <button class="btn danger block mt" id="btn-erase">Erase all my data</button>
+  <p class="small center mt">Erasing removes your history, tags, notes and settings from this phone. A Pro purchase can be restored afterwards from the App Store.</p>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section class="view" id="v-guide">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Guide</h2>
+  <div class="guide-sec"><h4>The method, in plain words</h4><p>Work in blocks. Pick one thing, start a focus block — 25 minutes is the classic length — and do only that thing until the timer ends the block. Then stop, even mid-sentence, and take the short break. After a few blocks, take the long break. The point is not the numbers; it is that the timer, not your willpower, decides when to stop and when to rest.</p></div>
+  <div class="guide-sec"><h4>The Focus tab</h4><p>Choose how many blocks to run, tag the run if you use tags, and start. A run plays its blocks and breaks end to end on its own. Pick “Until I stop” for open-ended days; the blocks keep cycling until you end the session.</p></div>
+  <div class="guide-sec"><h4>The timer screen</h4><p>The big number counts down the current block or break. The bar shows the whole run's progress. Pause freezes the clock exactly. “End block” finishes the current block early and moves to its break — a block ended after at least a minute still counts the minutes you focused. “End session” stops the whole run. The screen may sleep; the timer reads the real clock, so it cannot drift.</p></div>
+  <div class="guide-sec"><h4>Lengths (Pro)</h4><p>The standard lengths are 25 / 5 / 15 with a long break every 4 blocks. Pro lets you set your own: focus blocks from 5 to 120 minutes, short breaks 1–30, long breaks 5–60, and a long break every 2–8 blocks. Shorter blocks suit restless days; longer ones suit deep work.</p></div>
+  <div class="guide-sec"><h4>Tags and notes (Pro)</h4><p>A tag names the kind of work — Work, Study, Writing, Coding, Reading, Design, Admin, Personal. Tag a run before it starts, or open any block in History and change its tag and add a note there: what the block was, what got done, what is next. Stats split your focus by tag, so you can see where the hours went.</p></div>
+  <div class="guide-sec"><h4>History and streaks</h4><p>Every block of a minute or more is logged with its planned and actual minutes. Today is always free to see. Your streak counts consecutive days with at least one logged block; it stays alive through today if you focused yesterday. Full history — every day, not just today — is part of Pro.</p></div>
+  <div class="guide-sec"><h4>Stats (Pro)</h4><p>The last 14 days as a chart, today's and yesterday's totals, this week's total, your average day over the last week, your best streak, all-time focus, and per-tag totals. All of it is computed on your phone from your own log.</p></div>
+  <div class="guide-sec"><h4>Pro</h4><p>Pro is a single $0.99 purchase — no subscription, ever. Buy it once on the Pro screen or in More and it turns Pro on permanently on this device. Restoring purchases brings it back on a new device signed into the same App Store account.</p></div>
+  <div class="guide-sec"><h4>Export and backup (Pro)</h4><p>Export writes your history as a CSV file — date, time, tag, planned and actual minutes, done or ended early, and your notes. Backup writes everything — history, lengths, settings — as one JSON file. Restore reads a backup file back in; the file is checked completely before anything is replaced, and a broken file changes nothing.</p></div>
+  <div class="guide-sec"><h4>Your data</h4><p>All of your data stays on this phone — the app holds no internet permission, has no account, shows no ads and tracks nothing. Erase everything any time from More.</p></div>
+</section>
+
+<!-- ============ PRO ============ -->
+<section class="view" id="v-pro">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Focus Timer Pro</h2>
+  <div class="card">
+    <h3>Your timer, your whole record</h3>
+    <p>• <b>Your own lengths</b> — focus and breaks sized to your work.<br>• <b>Tags &amp; notes</b> — every block labelled and explained.<br>• <b>Full history</b> — every day, not just today.<br>• <b>Full stats</b> — 14-day chart, weekly totals, per-tag focus.<br>• <b>Export &amp; backup</b> — CSV and JSON files you own.</p>
+    <p>The free timer is never limited: standard lengths, unlimited rounds, today's history. Pro is for people who want the record to mean something.</p>
+  </div>
+  <div class="card">
+    <h3>$0.99 — once</h3>
+    <p>One payment. No subscription. Yours for good.<br>No ads. No account.</p>
+    <button class="btn primary block mt" id="btn-buy2">Unlock Pro — $0.99</button>
+    <button class="btn block mt" id="btn-restore2">Restore purchase</button>
+    <p class="status-line" id="buy-status2"></p>
+  </div>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-tab="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 A9 9 0 0 0 3 12 A9 9 0 0 0 12 21 A9 9 0 0 0 21 12"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M12 7v5l3.5 2"/></svg>Focus</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Focus Timer: Pomodoro & Stats (v1.0.0) =================
+   Single-file offline app. All data in localStorage. No network, ever.
+   Timer engine: phases are laid on an absolute clock timeline
+   (performance.now origin, cross-checked against the wall clock), so the
+   timer stays true with the screen off and cannot drift by tick counting. */
+const $ = (id)=>document.getElementById(id);
+const LS='focustimer_v1', LSPRO='focustimer_pro';
+
+
+/* ---------- catalog / config ---------- */
+const TAGS = ['Work','Study','Writing','Coding','Reading','Design','Admin','Personal'];
+const ROUND_OPTS = [1, 2, 4, 6, 8, Infinity];
+const STD_CFG = { focus:25, short:5, long:15, every:4 };
+const CFG_LIMITS = { focus:[5,120,5], short:[1,30,1], long:[5,60,5], every:[2,8,1] };
+const PHASE_LABEL = { focus:'Focus', short:'Short break', long:'Long break' };
+
+/* ---------- state ---------- */
+let S = load();
+let isPro = false;
+let selRounds = 4, selTag = '';
+function uid(){ return 'x' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function defState(){ return { sessions:[], cfg:{ focus:25, short:5, long:15, every:4 },
+  settings:{ sound:true, haptics:true, theme:'dark', openOn:'home' } }; }
+function num(v){ v = Number(v); return (isFinite(v) && v > 0) ? v : 0; }
+function clampCfg(c){
+  const o = { focus:25, short:5, long:15, every:4 };
+  for(const k of Object.keys(CFG_LIMITS)){
+    let v = Math.round(Number(c && c[k])); if(!isFinite(v)) v = o[k];
+    const [lo, hi] = CFG_LIMITS[k]; o[k] = Math.min(hi, Math.max(lo, v));
+  }
+  return o;
+}
+function norm(d){
+  const o = defState();
+  o.sessions = (Array.isArray(d.sessions) ? d.sessions : []).filter(s=>s && typeof s==='object' && typeof s.ts==='number').map(s=>({
+    id: typeof s.id==='string' ? s.id : uid(), ts: s.ts,
+    runId: typeof s.runId==='string' ? s.runId : '',
+    plannedSec: num(s.plannedSec), actualSec: num(s.actualSec),
+    tag: (typeof s.tag==='string' && TAGS.indexOf(s.tag) >= 0) ? s.tag : '',
+    note: typeof s.note==='string' ? s.note.slice(0,500) : '',
+    completed: s.completed === true }));
+  o.cfg = clampCfg(d.cfg || {});
+  const st = d.settings || {};
+  o.settings = { sound: st.sound !== false, haptics: st.haptics !== false,
+    theme: st.theme === 'light' ? 'light' : 'dark', openOn: st.openOn === 'focus' ? 'focus' : 'home' };
+  return o;
+}
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(LS)); if(d && Array.isArray(d.sessions)) return norm(d); }catch(e){}
+  return defState();
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+function cfg(){ return isPro ? S.cfg : { focus:STD_CFG.focus, short:STD_CFG.short, long:STD_CFG.long, every:STD_CFG.every }; }
+function fmtClock(sec){ sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h > 0 ? h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') : m + ':' + String(s).padStart(2,'0'); }
+function fmtMin(sec){ const m = Math.round(sec/60); if(m < 60) return m + 'm'; const h = Math.floor(m/60), r = m%60; return r ? h + 'h ' + r + 'm' : h + 'h'; }
+function dateStr(ts){ const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2400); }
+function esc(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+/* ---------- totals & streaks ---------- */
+function daySet(){ const s = new Set(); S.sessions.forEach(x=>s.add(dateStr(x.ts))); return s; }
+function streakInfo(){
+  const days = daySet(); let streak = 0; const cur = new Date(); cur.setHours(12,0,0,0);
+  if(!days.has(dateStr(cur.getTime()))){ cur.setDate(cur.getDate()-1); }
+  while(days.has(dateStr(cur.getTime()))){ streak++; cur.setDate(cur.getDate()-1); }
+  let best = 0, run = 0; const sorted = Array.from(days).sort();
+  let prev = null;
+  sorted.forEach(ds=>{ if(prev){ const d = new Date(ds+'T12:00:00'), p = new Date(prev+'T12:00:00');
+      run = (Math.round((d-p)/86400000) === 1) ? run+1 : 1; } else run = 1; best = Math.max(best, run); prev = ds; });
+  return { streak, best };
+}
+function focusOn(dayKey){ let sec = 0; S.sessions.forEach(s=>{ if(dateStr(s.ts) === dayKey) sec += s.actualSec; }); return sec; }
+function totals(){
+  let sec = 0; S.sessions.forEach(s=>{ sec += s.actualSec; });
+  const todayKey = dateStr(Date.now());
+  return { blocks: S.sessions.length, sec, todaySec: focusOn(todayKey) };
+}
+
+/* ---------- navigation (BACK-NAV-STANDARD) ----------
+   A real stack of the screens the user walked. Visible back controls and
+   the Android system Back both run PRBack(); each stack entry remembers
+   its scroll position and gets it back on return. */
+const TABS = ['home','focus','history','more'];
+let navStack = [{ view:'home', scroll:0 }];
+function curView(){ return navStack[navStack.length-1].view; }
+function setSub(){ try{ if(window.AndroidBridge) AndroidBridge.setSubScreen(navStack.length > 1 || curView()==='player'); }catch(e){} }
+function show(){
+  const v = curView();
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id === 'v-' + v));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('sel', b.dataset.tab === v));
+  const entry = navStack[navStack.length-1];
+  requestAnimationFrame(()=>window.scrollTo(0, entry.scroll || 0));
+  setSub();
+  if(v==='home') renderHome();
+  if(v==='focus') renderFocus();
+  if(v==='history') renderHistory();
+  if(v==='more') renderMore();
+  if(v==='stats') renderStats();
+}
+function stashScroll(){ navStack[navStack.length-1].scroll = window.scrollY || 0; }
+function go(view){ stashScroll(); navStack.push({ view, scroll:0 }); show(); }
+function tabTo(view){ if(curView()==='player') endSession(true); navStack = [{ view, scroll:0 }]; show(); }
+function back(){
+  if(navStack.length <= 1) return false;
+  if(curView()==='player'){ endSession(false); return true; }
+  navStack.pop(); show(); return true;
+}
+window.PRBack = function(){ return back(); };
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click', ()=>back()));
+document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click', ()=>tabTo(b.dataset.tab)));
+window.__setInsets = function(top, bottom){
+  document.documentElement.style.setProperty('--sat', top + 'px');
+  document.documentElement.style.setProperty('--sab', bottom + 'px');
+};
+
+/* ---------- rendering: home ---------- */
+function renderHome(){
+  const t = totals(), si = streakInfo();
+  $('hs-streak').textContent = si.streak; $('hs-today').textContent = fmtMin(t.todaySec); $('hs-blocks').textContent = t.blocks;
+}
+$('cta-start').addEventListener('click', ()=>tabTo('focus'));
+$('cta-guide').addEventListener('click', ()=>go('guide'));
+$('cta-pro').addEventListener('click', ()=>go('pro'));
+
+/* ---------- rendering: focus setup ---------- */
+function planSummary(c, rounds){
+  const plan = buildPlan(c, rounds);
+  const focusSec = plan.events.filter(e=>e.kind==='focus').reduce((a,e)=>a + (e.end - e.start), 0);
+  const blocks = plan.events.filter(e=>e.kind==='focus').length;
+  if(plan.continuous) return 'Continuous · ' + fmtClock(focusSec) + ' of focus per ' + blocks + '-block cycle, until you stop';
+  return blocks + (blocks === 1 ? ' block' : ' blocks') + ' · ' + fmtClock(plan.total) + ' with breaks · ' + fmtClock(focusSec) + ' of focus';
+}
+function renderFocus(){
+  const rc = $('rounds-chips'); rc.innerHTML = '';
+  ROUND_OPTS.forEach(r=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (r === selRounds ? ' sel' : '');
+    b.textContent = r === Infinity ? 'Until I stop' : String(r);
+    b.setAttribute('data-rounds', r === Infinity ? 'inf' : String(r));
+    b.addEventListener('click', ()=>{ selRounds = r; renderFocus(); });
+    rc.appendChild(b);
+  });
+  const tc = $('tag-chips'); tc.innerHTML = '';
+  [''].concat(TAGS).forEach(t=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (t === selTag ? ' sel' : '');
+    b.textContent = t === '' ? 'No tag' : t;
+    b.setAttribute('data-tag', t);
+    b.addEventListener('click', ()=>{
+      if(!isPro && t !== ''){ go('pro'); toast('Tags are part of Pro'); return; }
+      selTag = t; renderFocus();
+    });
+    tc.appendChild(b);
+  });
+  const c = cfg();
+  $('dv-focus').textContent = c.focus + ' min';
+  $('dv-short').textContent = c.short + ' min';
+  $('dv-long').textContent = c.long + ' min';
+  $('dv-every').textContent = c.every + ' blocks';
+  $('plan-summary').textContent = planSummary(c, selRounds);
+}
+document.querySelectorAll('#dur-card [data-dur]').forEach(b=>b.addEventListener('click', ()=>{
+  if(!isPro){ go('pro'); toast('Your own lengths are part of Pro'); return; }
+  const parts = b.dataset.dur.split(','); const k = parts[0], d = Number(parts[1]);
+  const lim = CFG_LIMITS[k];
+  S.cfg[k] = Math.min(lim[1], Math.max(lim[0], S.cfg[k] + d));
+  save(); renderFocus();
+}));
+$('btn-start').addEventListener('click', ()=>{ startRun(cfg(), selRounds, selTag); });
+</script>
+
+<script>
+/* ================= session engine =================
+   A run is a list of phases (focus / short break / long break) laid on
+   one absolute timeline (seconds). The rAF loop reads the clock against
+   that timeline — no accumulated setInterval drift. Pause records the
+   wall time and shifts the origin. On resume, elapsed is cross-checked
+   against Date.now(): if the WebView slept and performance.now froze,
+   the origin is rebased so the timer matches the real clock. */
+let ENG = null;
+function buildPlan(c, rounds){
+  const events = []; let t = 0;
+  const continuous = rounds === Infinity;
+  const n = continuous ? 24 : rounds;
+  for(let r = 1; r <= n; r++){
+    events.push({ kind:'focus', start:t, end:t + c.focus*60, block:r });
+    t += c.focus*60;
+    if(r < n || continuous){
+      const isLong = r % c.every === 0;
+      const dur = (isLong ? c.long : c.short) * 60;
+      events.push({ kind: isLong ? 'long' : 'short', start:t, end:t + dur, block:r });
+      t += dur;
+    }
+  }
+  return { events, total: continuous ? Infinity : t, continuous, blocks: n, cfg:{ focus:c.focus, short:c.short, long:c.long, every:c.every } };
+}
+function extendPlan(){
+  /* Continuous runs: append another 24-block window at the end. */
+  const plan = ENG.plan, c = plan.cfg;
+  let t = plan.events[plan.events.length-1].end;
+  const base = plan.blocks;
+  for(let r = base + 1; r <= base + 24; r++){
+    plan.events.push({ kind:'focus', start:t, end:t + c.focus*60, block:r });
+    t += c.focus*60;
+    const isLong = r % c.every === 0;
+    const dur = (isLong ? c.long : c.short) * 60;
+    plan.events.push({ kind: isLong ? 'long' : 'short', start:t, end:t + dur, block:r });
+    t += dur;
+  }
+  plan.blocks += 24;
+}
+function startRun(c, rounds, tag){
+  const plan = buildPlan(c, rounds);
+  ENG = { plan, tag: tag || '', runId: uid(),
+    origin: performance.now(), wallStart: Date.now(),
+    pausedAccum: 0, pausedWall: 0, pauseStart: 0, pauseWallStart: 0, paused: false,
+    lastIdx: -1, loggedBlocks: 0, focusSecThisRun: 0, raf: 0, done: false };
+  go('player');
+  $('pl-pause').textContent = 'Pause';
+  try{ if(window.AndroidBridge) AndroidBridge.setKeepScreenOn(true); }catch(e){}
+  ENG.raf = requestAnimationFrame(tick);
+}
+function elapsedNow(){
+  if(!ENG) return 0;
+  const now = ENG.paused ? ENG.pauseStart : performance.now();
+  return Math.max(0, (now - ENG.origin - ENG.pausedAccum) / 1000);
+}
+function rebaseToWall(){
+  if(!ENG || ENG.paused || ENG.done) return false;
+  const wall = (Date.now() - ENG.wallStart - ENG.pausedWall) / 1000;
+  const diff = wall - elapsedNow();
+  if(Math.abs(diff) > 1.5){ ENG.origin -= diff * 1000; return true; }
+  return false;
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) rebaseToWall(); });
+function currentEvent(){
+  if(!ENG) return null;
+  const t = elapsedNow();
+  const idx = ENG.plan.events.findIndex(ev=> t >= ev.start && t < ev.end);
+  return idx >= 0 ? ENG.plan.events[idx] : null;
+}
+let AC = null;
+function tone(entering){
+  if(!S.settings.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === 'suspended') AC.resume();
+    const f = entering === 'focus' ? 523 : 330;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    const t0 = AC.currentTime;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 1);
+  }catch(e){}
+}
+function buzz(entering){
+  if(!S.settings.haptics) return;
+  const ms = entering === 'focus' ? 60 : 35;
+  try{ if(window.AndroidBridge) AndroidBridge.vibrate(ms); }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+}
+function onPhaseEnter(ev){
+  buzz(ev.kind); tone(ev.kind);
+  const ph = $('pl-phase');
+  ph.textContent = PHASE_LABEL[ev.kind];
+  ph.classList.toggle('brk', ev.kind !== 'focus');
+  $('pl-bar').classList.toggle('brk', ev.kind !== 'focus');
+  $('pl-skip').textContent = ev.kind === 'focus' ? 'End block' : 'Skip break';
+  $('pl-cycle').textContent = cycleLabel(ev);
+}
+function cycleLabel(ev){
+  const plan = ENG.plan;
+  if(ev.kind === 'focus') return plan.continuous ? ('Block ' + ev.block + ' · continuous') : ('Block ' + ev.block + ' of ' + plan.blocks);
+  return 'Break · block ' + (ev.block + 1) + (plan.continuous ? ' next' : ' of ' + plan.blocks + ' next');
+}
+function logBlock(ev, actualSec, completed){
+  if(ev._logged || actualSec < 60) return false;
+  ev._logged = true;
+  S.sessions.push({ id: uid(), ts: Date.now(), runId: ENG ? ENG.runId : '',
+    plannedSec: Math.round(ev.end - ev.start), actualSec: Math.round(actualSec),
+    tag: ENG ? ENG.tag : '', note:'', completed });
+  S.sessions.sort((a,b)=>a.ts-b.ts);
+  save();
+  if(ENG){ ENG.loggedBlocks++; ENG.focusSecThisRun += actualSec; }
+  return true;
+}
+function tick(){
+  if(!ENG || ENG.done) return;
+  const t = elapsedNow();
+  const plan = ENG.plan;
+  if(!plan.continuous && t >= plan.total){ completeRun(); return; }
+  let idx = plan.events.findIndex(ev=> t >= ev.start && t < ev.end);
+  if(idx < 0 && plan.continuous){ extendPlan(); idx = plan.events.findIndex(ev=> t >= ev.start && t < ev.end); }
+  if(idx < 0) idx = plan.events.length - 1;
+  const ev = plan.events[idx];
+  if(idx !== ENG.lastIdx){
+    for(let i = Math.max(0, ENG.lastIdx); i < idx; i++){
+      const e2 = plan.events[i];
+      if(e2.kind === 'focus' && t >= e2.end) logBlock(e2, e2.end - e2.start, true);
+    }
+    ENG.lastIdx = idx;
+    onPhaseEnter(ev);
+  }
+  const remain = Math.max(0, ev.end - t);
+  $('pl-count').textContent = fmtClock(Math.ceil(remain));
+  if(plan.continuous) $('pl-bar').style.width = Math.min(100, ((t - ev.start) / (ev.end - ev.start)) * 100) + '%';
+  else $('pl-bar').style.width = Math.min(100, (t / plan.total) * 100) + '%';
+  $('pl-elapsed').textContent = fmtClock(t) + (plan.continuous ? ' elapsed · continuous run' : ' of ' + fmtClock(plan.total));
+  ENG.raf = requestAnimationFrame(tick);
+}
+function pauseToggle(){
+  if(!ENG || ENG.done) return;
+  if(!ENG.paused){ ENG.paused = true; ENG.pauseStart = performance.now(); ENG.pauseWallStart = Date.now(); $('pl-pause').textContent = 'Resume'; }
+  else { ENG.pausedAccum += performance.now() - ENG.pauseStart; ENG.pausedWall += Date.now() - ENG.pauseWallStart; ENG.paused = false; $('pl-pause').textContent = 'Pause'; }
+}
+$('pl-pause').addEventListener('click', pauseToggle);
+function jumpToEventEnd(){
+  const ev = currentEvent(); if(!ev || !ENG) return;
+  const t = elapsedNow();
+  ENG.origin -= (ev.end - t) * 1000;
+  ENG.wallStart -= (ev.end - t) * 1000;
+}
+$('pl-skip').addEventListener('click', ()=>{
+  if(!ENG || ENG.done) return;
+  const ev = currentEvent(); if(!ev) return;
+  if(ev.kind === 'focus'){
+    const actual = elapsedNow() - ev.start;
+    if(logBlock(ev, actual, false)) toast('Block ended — ' + fmtMin(actual) + ' counted');
+    else toast('Block too short to count');
+    ev._logged = true; /* settled either way: the transition loop must not re-log it as completed */
+  }
+  jumpToEventEnd();
+});
+function stopEngine(){
+  if(ENG){ ENG.done = true; cancelAnimationFrame(ENG.raf); }
+  try{ if(window.AndroidBridge) AndroidBridge.setKeepScreenOn(false); }catch(e){}
+}
+function endSession(silent){
+  /* Back/tab-away/End path: stop the engine, log a partial block if it
+     earned it, leave the player. */
+  if(!ENG){ if(curView()==='player'){ navStack.pop(); show(); } return; }
+  const ev = currentEvent();
+  const t = elapsedNow();
+  if(ev && ev.kind === 'focus') logBlock(ev, t - ev.start, false);
+  stopEngine(); ENG = null;
+  if(curView()==='player'){ navStack.pop(); show(); }
+  if(!silent) toast('Session ended — finished blocks are in your history');
+}
+$('pl-end').addEventListener('click', ()=>endSession(false));
+$('player-back').addEventListener('click', ()=>back());
+function completeRun(){
+  const t = elapsedNow();
+  ENG.plan.events.forEach(ev=>{ if(ev.kind === 'focus' && t >= ev.end) logBlock(ev, ev.end - ev.start, true); });
+  const blocks = ENG.loggedBlocks, focusSec = ENG.focusSecThisRun;
+  stopEngine(); ENG = null;
+  const si = streakInfo();
+  $('done-title').textContent = 'Run complete';
+  $('done-sub').textContent = blocks > 0 ? 'Every block is in your history.' : 'No block reached a minute, so nothing was logged.';
+  $('done-min').textContent = fmtMin(focusSec);
+  $('done-blocks').textContent = blocks;
+  $('done-streak').textContent = si.streak;
+  navStack[navStack.length-1] = { view:'done', scroll:0 };
+  show();
+}
+$('done-again').addEventListener('click', ()=>tabTo('focus'));
+$('done-history').addEventListener('click', ()=>tabTo('history'));
+</script>
+
+<script>
+/* ================= history & stats ================= */
+function sessionRow(s){
+  const d = new Date(s.ts);
+  const b = document.createElement('button'); b.className = 'sess'; b.setAttribute('data-session', s.id);
+  b.innerHTML = '<div class="grow"><b>' + fmtMin(s.actualSec) + ' focus</b>' +
+    (s.tag ? '<span class="tagpill">' + esc(s.tag) + '</span>' : '') +
+    '<div class="meta">' + d.toLocaleDateString(undefined,{ month:'short', day:'numeric' }) + ' · ' +
+    d.toLocaleTimeString(undefined,{ hour:'numeric', minute:'2-digit' }) + ' · planned ' + fmtMin(s.plannedSec) +
+    (s.completed ? ' · done' : ' · ended early') + '</div>' +
+    (s.note ? '<div class="note">' + esc(s.note) + '</div>' : '') + '</div>' +
+    '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:20px;height:20px;color:var(--on-variant);flex:0 0 20px"><path d="M9 5l7 7-7 7"/></svg>';
+  b.addEventListener('click', ()=>openSession(s.id));
+  return b;
+}
+function renderHistory(){
+  const t = totals(), si = streakInfo();
+  $('st-streak').textContent = si.streak; $('st-today').textContent = fmtMin(t.todaySec); $('st-total').textContent = t.blocks;
+  const todayKey = dateStr(Date.now());
+  const sorted = S.sessions.slice().sort((a,b)=>b.ts-a.ts);
+  const today = sorted.filter(s=>dateStr(s.ts) === todayKey);
+  const earlier = sorted.filter(s=>dateStr(s.ts) !== todayKey);
+  const tl = $('today-list'); tl.innerHTML = '';
+  today.forEach(s=>tl.appendChild(sessionRow(s)));
+  $('today-empty').classList.toggle('hidden', today.length > 0);
+  const el = $('earlier-list'); el.innerHTML = '';
+  if(isPro){
+    $('earlier-locked').classList.add('hidden');
+    earlier.forEach(s=>el.appendChild(sessionRow(s)));
+    if(!earlier.length) el.innerHTML = '<p class="small">No earlier blocks yet.</p>';
+  } else {
+    $('earlier-locked').classList.toggle('hidden', earlier.length === 0);
+    if(earlier.length) $('earlier-locked-text').textContent = 'You have ' + earlier.length + (earlier.length === 1 ? ' earlier block' : ' earlier blocks') +
+      ' saved on this phone. Pro shows the whole record — and the stats that go with it.';
+    else el.innerHTML = '<p class="small">No earlier blocks yet.</p>';
+  }
+}
+$('btn-earlier-pro').addEventListener('click', ()=>go('pro'));
+$('row-stats').addEventListener('click', ()=>{ if(!isPro){ go('pro'); toast('Stats are part of Pro'); return; } go('stats'); });
+function renderStats(){
+  const bars = $('stats-bars'), labels = $('stats-barlabels'); bars.innerHTML = ''; labels.innerHTML = '';
+  const days = [];
+  for(let i = 13; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(dateStr(d.getTime())); }
+  const per = {}; S.sessions.forEach(s=>{ const k = dateStr(s.ts); per[k] = (per[k]||0) + s.actualSec/60; });
+  const max = Math.max(1, ...days.map(k=>per[k]||0));
+  days.forEach((k,i)=>{
+    const b = document.createElement('div'); b.className = 'b' + ((per[k]||0) > 0 ? ' hot' : '');
+    b.style.height = Math.max(3, ((per[k]||0)/max)*100) + '%'; b.title = k + ': ' + Math.round(per[k]||0) + ' min';
+    bars.appendChild(b);
+    const l = document.createElement('span'); l.textContent = (i % 2 === 0) ? String(Number(k.slice(8))) : '';
+    labels.appendChild(l);
+  });
+  const now = new Date(); now.setHours(0,0,0,0);
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  let weekSec = 0, last7Sec = 0;
+  const sevenAgo = now.getTime() - 6*86400000;
+  S.sessions.forEach(s=>{ if(s.ts >= monday.getTime()) weekSec += s.actualSec; if(s.ts >= sevenAgo) last7Sec += s.actualSec; });
+  const t = totals(), si = streakInfo();
+  const yday = new Date(now); yday.setDate(now.getDate()-1);
+  $('stats-week').textContent = fmtMin(weekSec);
+  $('stats-best').textContent = si.best;
+  $('stats-avg').textContent = fmtMin(last7Sec/7);
+  $('stats-today').textContent = fmtMin(t.todaySec);
+  $('stats-yday').textContent = fmtMin(focusOn(dateStr(yday.getTime())));
+  $('stats-total').textContent = fmtMin(t.sec);
+  const byTag = {};
+  S.sessions.forEach(s=>{ const k = s.tag || 'Untagged'; byTag[k] = (byTag[k]||0) + s.actualSec; });
+  const wrap = $('stats-tags'); wrap.innerHTML = '';
+  Object.keys(byTag).sort((a,b)=>byTag[b]-byTag[a]).forEach(k=>{
+    const r = document.createElement('div'); r.className = 'sess';
+    r.innerHTML = '<div class="grow"><b>' + esc(k) + '</b><div class="meta">' + fmtMin(byTag[k]) + ' of focus</div></div>';
+    wrap.appendChild(r);
+  });
+  if(!Object.keys(byTag).length) wrap.innerHTML = '<p class="small">No blocks yet — your per-tag totals will appear here.</p>';
+}
+
+/* ================= session detail ================= */
+let seId = null, seTag = '';
+function openSession(id){
+  const s = S.sessions.find(x=>x.id===id); if(!s) return;
+  seId = id; seTag = s.tag || '';
+  const d = new Date(s.ts);
+  $('se-when').textContent = d.toLocaleDateString(undefined,{ weekday:'short', month:'short', day:'numeric' }) + ' · ' +
+    d.toLocaleTimeString(undefined,{ hour:'numeric', minute:'2-digit' });
+  $('se-facts').textContent = fmtMin(s.actualSec) + ' focused of ' + fmtMin(s.plannedSec) + ' planned · ' + (s.completed ? 'completed the block' : 'ended early');
+  $('se-note').value = s.note || '';
+  $('se-err').textContent = '';
+  renderSeTags();
+  go('session');
+}
+function renderSeTags(){
+  const wrap = $('se-tags'); wrap.innerHTML = '';
+  [''].concat(TAGS).forEach(t=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (t === seTag ? ' sel' : '');
+    b.textContent = t === '' ? 'No tag' : t;
+    b.setAttribute('data-setag', t);
+    b.addEventListener('click', ()=>{
+      if(!isPro){ go('pro'); toast('Tags are part of Pro'); return; }
+      seTag = t; renderSeTags();
+    });
+    wrap.appendChild(b);
+  });
+}
+$('se-save').addEventListener('click', ()=>{
+  const s = S.sessions.find(x=>x.id===seId); if(!s){ back(); return; }
+  const note = $('se-note').value.slice(0,500);
+  if(!isPro && (note !== (s.note||'') || seTag !== (s.tag||''))){
+    go('pro'); toast('Tags and notes are part of Pro'); return;
+  }
+  s.tag = seTag; s.note = note; save(); back(); toast('Block updated');
+});
+$('se-delete').addEventListener('click', ()=>{
+  if(!seId || !confirm('Delete this focus block from your history?')) return;
+  S.sessions = S.sessions.filter(x=>x.id !== seId); save(); back(); toast('Block deleted');
+});
+
+/* ================= export / backup / restore (Pro) ================= */
+function download(name, text){
+  const blob = new Blob([text], { type:'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+function csvCell(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
+$('btn-export-csv').addEventListener('click', ()=>{
+  if(!isPro){ go('pro'); toast('Export is part of Pro'); return; }
+  const rows = [['date','time','tag','planned_seconds','actual_seconds','completed','note']];
+  S.sessions.forEach(s=>{ const d = new Date(s.ts);
+    rows.push([dateStr(s.ts), d.toLocaleTimeString(), csvCell(s.tag||''), s.plannedSec, s.actualSec, s.completed ? 'yes' : 'no', csvCell(s.note||'')]); });
+  download('focustimer-history.csv', rows.map(r=>r.join(',')).join('\n'));
+  toast('History exported as CSV');
+});
+$('btn-backup').addEventListener('click', ()=>{
+  if(!isPro){ go('pro'); toast('Backup is part of Pro'); return; }
+  const payload = { app:'focustimer', version:1, exportedAt:new Date().toISOString(), data:S };
+  download('focustimer-backup.json', JSON.stringify(payload, null, 2));
+  toast('Backup saved');
+});
+function validateBackup(o){
+  if(!o || typeof o !== 'object' || o.app !== 'focustimer' || !o.data) return false;
+  const d = o.data;
+  if(!Array.isArray(d.sessions)) return false;
+  try{ norm(JSON.parse(JSON.stringify(d))); }catch(e){ return false; }
+  return true;
+}
+$('restore-file').addEventListener('change', (ev)=>{
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!f) return;
+  if(!isPro){ go('pro'); toast('Restore is part of Pro'); return; }
+  const r = new FileReader();
+  r.onload = ()=>{
+    let o; try{ o = JSON.parse(r.result); }catch(e){ $('restore-status').textContent = 'That file is not a Focus Timer backup.'; return; }
+    if(!validateBackup(o)){ $('restore-status').textContent = 'That backup did not pass its checks — nothing was changed.'; return; }
+    if(!confirm('Replace everything on this phone with this backup?')) return;
+    S = norm(o.data); save();
+    refreshEntitlement(); applySettings(); tabTo('history');
+    $('restore-status').textContent = 'Backup restored.';
+    toast('Backup restored');
+  };
+  r.readAsText(f);
+});
+</script>
+<script>
+/* ================= more / settings / entitlement ================= */
+function purchaseOwned(){ try{ return localStorage.getItem(LSPRO) === '1'; }catch(e){ return false; } }
+function refreshEntitlement(){
+  isPro = purchaseOwned();
+  renderProState();
+}
+function renderProState(){
+  const t = $('pro-state-title'), sub = $('pro-state-sub');
+  if(!t) return;
+  if(isPro){
+    t.textContent = 'Pro is on';
+    sub.textContent = 'Everything is unlocked on this device — your own lengths, tags and notes, full history, stats, export and backup. Thank you.';
+  } else {
+    t.textContent = 'Focus Timer is Free';
+    sub.textContent = 'Pro adds your own lengths, tags and notes, full history, stats and export — $0.99 once, no subscription.';
+  }
+  $('pro-buy-row').style.display = isPro ? 'none' : 'block';
+}
+function renderMore(){ refreshEntitlement(); syncToggles(); }
+function syncToggles(){
+  $('tg-sound').setAttribute('aria-checked', S.settings.sound);
+  $('tg-haptics').setAttribute('aria-checked', S.settings.haptics);
+  $('tg-theme').setAttribute('aria-checked', S.settings.theme === 'light');
+  $('tg-openon').setAttribute('aria-checked', S.settings.openOn === 'focus');
+}
+function bindToggle(id, fn){ $(id).addEventListener('click', ()=>{ fn(); save(); syncToggles(); }); }
+bindToggle('tg-sound', ()=>{ S.settings.sound = !S.settings.sound; if(S.settings.sound) tone('focus'); });
+bindToggle('tg-haptics', ()=>{ S.settings.haptics = !S.settings.haptics; if(S.settings.haptics) buzz('focus'); });
+bindToggle('tg-theme', ()=>{ S.settings.theme = S.settings.theme === 'light' ? 'dark' : 'light'; applyTheme(); });
+bindToggle('tg-openon', ()=>{ S.settings.openOn = S.settings.openOn === 'focus' ? 'home' : 'focus'; });
+function applyTheme(){ document.documentElement.setAttribute('data-theme', S.settings.theme); }
+function applySettings(){ applyTheme(); }
+$('row-guide').addEventListener('click', ()=>go('guide'));
+$('btn-erase').addEventListener('click', ()=>{
+  if(!confirm('Erase ALL Focus Timer data on this phone — history, tags, notes, lengths and settings?')) return;
+  if(!confirm('Really erase? This cannot be undone.')) return;
+  try{ localStorage.removeItem(LS); localStorage.removeItem(LSPRO); }catch(e){}
+  S = defState(); selTag = ''; save(); refreshEntitlement(); applySettings(); tabTo('home');
+  toast('Everything erased');
+});
+
+
+/* ---------- billing (App Store billing via BillingBridge) ---------- */
+let billState = { status:'unknown', owned:false, price:null };
+let buyWatch = null;
+function setBuyStatus(msg){ ['buy-status','buy-status2'].forEach(id=>{ const el = $(id); if(el) el.textContent = msg; }); }
+window.__onBilling = function(json){
+  try{ billState = JSON.parse(json); }catch(e){ return; }
+  if(billState.owned){ try{ localStorage.setItem(LSPRO,'1'); }catch(e){} }
+  refreshEntitlement();
+  if(billState.owned){ setBuyStatus('Pro is on — thank you!'); if(buyWatch){ clearTimeout(buyWatch); buyWatch = null; } }
+};
+function billingAvailable(){ return typeof window.BillingBridge !== 'undefined'; }
+function buyPro(){
+  if(!billingAvailable()){ setBuyStatus('App Store isn\'t available here — nothing was charged. Open Focus Timer from App Store to unlock Pro.'); return; }
+  setBuyStatus('Opening App Store checkout…');
+  try{ BillingBridge.buy(); }catch(e){ setBuyStatus('App Store didn\'t respond — nothing was charged. Check your connection and try again.'); return; }
+  if(buyWatch) clearTimeout(buyWatch);
+  buyWatch = setTimeout(()=>{ if(!purchaseOwned())
+    setBuyStatus('App Store didn\'t respond — nothing was charged. If you completed a purchase, tap Restore purchase.'); }, 8000);
+}
+function restorePro(){
+  if(!billingAvailable()){ setBuyStatus('App Store isn\'t available here — open Focus Timer from App Store to restore.'); return; }
+  setBuyStatus('Checking App Store for your purchase…');
+  try{ BillingBridge.restore(); }catch(e){}
+  if(buyWatch) clearTimeout(buyWatch);
+  buyWatch = setTimeout(()=>{ if(!purchaseOwned())
+    setBuyStatus('No purchase found yet. If you just bought Pro, give the App Store a moment and tap Restore again.'); }, 8000);
+}
+$('btn-buy').addEventListener('click', buyPro);
+$('btn-buy2').addEventListener('click', buyPro);
+$('btn-restore').addEventListener('click', restorePro);
+$('btn-restore2').addEventListener('click', restorePro);
+window.__onNativeResume = function(){ rebaseToWall(); if(billingAvailable()){ try{ BillingBridge.refresh(); }catch(e){} } };
+
+/* ================= init ================= */
+applySettings();
+refreshEntitlement();
+navStack = [{ view: S.settings.openOn === 'focus' ? 'focus' : 'home', scroll: 0 }];
+show();
+if(billingAvailable()){ try{ BillingBridge.refresh(); }catch(e){} }
+/* Harness/QC surface: */
+window.FT = { get state(){ return S; }, get pro(){ return isPro; }, get eng(){ return ENG; },
+  buildPlan, startRun, elapsedNow, rebaseToWall, streakInfo, totals, focusOn,
+  go, back, tabTo, curView, setTag:(t)=>{ selTag = t; }, setRounds:(r)=>{ selRounds = r; } };
+</script>
+</body>
+</html>

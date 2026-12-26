@@ -198,7 +198,7 @@ ol.howto b{color:var(--on-surface)}
   </div>
   <div class="hero">
     <h2>Focus, one block at a time.</h2>
-    <p>Focus Timer runs the classic rhythm — a block of focused work, a short break, repeat, with a longer break every few blocks. Every finished block is written to your history, with tags, notes and honest stats. No account, no ads, and no subscription: the whole app unlocks once, for $0.99.</p>
+    <p>Focus Timer runs the classic rhythm — a block of focused work, a short break, repeat, with a longer break every few blocks. Every finished block is written to your history, with tags, notes and honest stats. No account, no ads, and no subscription: pay $0.99 once at download and everything is included.</p>
     <div class="chiprow" style="margin-top:14px">
       <button class="btn primary" id="cta-start">Start focusing</button>
       <button class="btn" id="cta-guide">How it works</button>
@@ -215,10 +215,9 @@ ol.howto b{color:var(--on-surface)}
     <p>Each finished block lands in your history with the time you actually focused. Tag blocks by what they were — Work, Study, Writing, your own words in a note — and the stats view shows where your hours really went: today, this week, your streak, your best days. Everything is stored on this phone only. The app holds no internet permission at all.</p>
   </div>
   <div class="card">
-    <h3>Free vs Pro — the honest split</h3>
-    <p><b>Free, forever:</b> the standard 25-minute focus block with 5-minute breaks and a 15-minute long break, as many rounds as you like, and today's sessions with today's total. The timer itself is never limited and never shows an ad.</p>
-    <p><b>Pro — $0.99, once:</b> your own focus and break lengths, session tags and notes, your complete history (not just today), the full stats view, and export/backup of everything as plain files you own. One payment, yours for good — no subscription, no trial, no account.</p>
-    <button class="btn mt" id="cta-pro">See Pro</button>
+    <h3>Everything included — no tiers</h3>
+    <p>The standard 25-minute focus block with 5-minute breaks and a 15-minute long break, as many rounds as you like, and today's sessions with today's total — plus your own focus and break lengths, session tags and notes, your complete history, the full stats view, and export/backup of everything as plain files you own. Everything is included from the first open: $0.99 paid once at download — no subscription, no in-app purchases, no trial, no account.</p>
+    <button class="btn mt" id="cta-pro">What's included</button>
   </div>
   <div class="card">
     <h3>How to use Focus Timer</h3>
@@ -228,7 +227,7 @@ ol.howto b{color:var(--on-surface)}
       <li><b>Tap Start.</b> Work until the timer ends the block for you.</li>
       <li><b>Take the break</b> when it starts — the timer runs that too, and calls you back.</li>
       <li><b>Pause or end any time.</b> A block you stop early still counts the minutes you actually focused, once it passes a minute.</li>
-      <li><b>Check the History tab</b> to see today's blocks, your streak, and — with Pro — the whole record and stats.</li>
+      <li><b>Check the History tab</b> to see today's blocks, your streak, and the whole record and stats.</li>
     </ol>
   </div>
   <p class="small center mt">Focus Timer v1.0.0 · Mergify Studios · Works fully offline</p>
@@ -240,10 +239,10 @@ ol.howto b{color:var(--on-surface)}
   <p class="small">Set up a run of focus blocks and breaks, then start. The timer keeps true time with the screen off.</p>
   <div class="sec">How many blocks?</div>
   <div class="chiprow" id="rounds-chips" role="group" aria-label="Number of focus blocks"></div>
-  <div class="sec">Session tag <span class="protag">PRO</span></div>
+  <div class="sec">Session tag</div>
   <p class="small">Tags ride on every block in this run, so your stats can split focus by kind of work. You can change a block's tag later, from History.</p>
   <div class="chiprow" id="tag-chips" role="group" aria-label="Session tag"></div>
-  <div class="sec">Lengths <span class="protag">PRO</span></div>
+  <div class="sec">Lengths</div>
   <div class="card" style="padding:4px 16px" id="dur-card">
     <div class="durrow"><div class="grow"><b>Focus block</b><div class="meta">The work itself</div></div>
       <div class="stepper"><button data-dur="focus,-5" aria-label="Focus shorter">−</button><div class="val" id="dv-focus">25 min</div><button data-dur="focus,5" aria-label="Focus longer">+</button></div></div>
@@ -306,22 +305,22 @@ ol.howto b{color:var(--on-surface)}
     <div class="stat"><div class="n" id="st-today">0m</div><div class="l">Focus today</div></div>
     <div class="stat"><div class="n" id="st-total">0</div><div class="l">Blocks</div></div>
   </div>
-  <button class="row" id="row-stats"><div class="grow"><b>Stats</b> <span class="protag">PRO</span><div class="meta">Last 14 days, weekly totals, per-tag focus, best streak</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="row" id="row-stats"><div class="grow"><b>Stats</b><div class="meta">Last 14 days, weekly totals, per-tag focus, best streak</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="sec">Today</div>
   <div id="today-list"></div>
   <div id="today-empty" class="card hidden"><h3>No blocks yet today</h3><p>Finished focus blocks appear here. Start a run from the Focus tab — even one block starts the day.</p></div>
   <div class="sec">Earlier</div>
   <div id="earlier-list"></div>
-  <div id="earlier-locked" class="card hidden"><h3>Full history is part of Pro</h3><p id="earlier-locked-text">Your earlier blocks are saved on this phone. Pro shows the whole record — and the stats that go with it.</p><button class="btn mt" id="btn-earlier-pro">See Pro</button></div>
+  <div id="earlier-locked" class="card hidden"><h3>Full history</h3><p id="earlier-locked-text">Your earlier blocks are saved on this phone. Everything is included — the whole record and the stats that go with it.</p></div>
   <div class="sec">Your data</div>
-  <button class="btn block" id="btn-export-csv">Export history as CSV <span class="protag">PRO</span></button>
-  <button class="btn block mt" id="btn-backup">Back up everything (JSON) <span class="protag">PRO</span></button>
-  <label class="btn block mt" for="restore-file" style="cursor:pointer">Restore a backup <span class="protag">PRO</span></label>
+  <button class="btn block" id="btn-export-csv">Export history as CSV</button>
+  <button class="btn block mt" id="btn-backup">Back up everything (JSON)</button>
+  <label class="btn block mt" for="restore-file" style="cursor:pointer">Restore a backup</label>
   <input type="file" id="restore-file" accept=".json,application/json" class="hidden">
   <p class="small mt" id="restore-status"></p>
 </section>
 
-<!-- ============ STATS (PRO) ============ -->
+<!-- ============ STATS ============ -->
 <section class="view" id="v-stats">
   <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>History</span></button></div>
   <h2 style="font-size:var(--fs-title)">Stats</h2>
@@ -350,9 +349,9 @@ ol.howto b{color:var(--on-surface)}
     <h3 id="se-when">—</h3>
     <p id="se-facts">—</p>
   </div>
-  <div class="sec">Tag <span class="protag">PRO</span></div>
+  <div class="sec">Tag</div>
   <div class="chiprow" id="se-tags"></div>
-  <div class="field"><label for="se-note">Note <span class="protag">PRO</span></label>
+  <div class="field"><label for="se-note">Note</label>
     <textarea id="se-note" maxlength="500" placeholder="What was this block? What got done, what is next?"></textarea></div>
   <p class="status-line err" id="se-err"></p>
   <button class="btn primary block mt" id="se-save">Save changes</button>
@@ -363,15 +362,10 @@ ol.howto b{color:var(--on-surface)}
 <section class="view" id="v-more">
   <h2 style="font-size:var(--fs-title)">More</h2>
   <div class="card" id="pro-state-card">
-    <h3 id="pro-state-title">Focus Timer is Free</h3>
-    <p id="pro-state-sub">Pro adds your own lengths, tags and notes, full history, stats and export — $0.99 once, no subscription.</p>
-    <div id="pro-buy-row">
-      <button class="btn primary mt" id="btn-buy">Unlock Pro — $0.99</button>
-      <button class="btn mt" id="btn-restore">Restore purchase</button>
-      <p class="status-line" id="buy-status"></p>
-    </div>
+    <h3 id="pro-state-title">Focus Timer — everything included</h3>
+    <p id="pro-state-sub">Your own lengths, tags and notes, full history, stats and export — all included with your $0.99 purchase. No in-app purchases, no subscription.</p>
   </div>
-  <button class="row" id="row-guide"><div class="grow"><b>Guide</b><div class="meta">The method, every screen and Pro, in plain words</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="row" id="row-guide"><div class="grow"><b>Guide</b><div class="meta">The method and every screen, in plain words</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="sec">Settings</div>
   <div class="card" style="padding:4px 16px">
     <button class="toggle" id="tg-sound" role="switch" aria-checked="true"><div class="grow"><b>Soft tones</b><div class="meta">A quiet tone when a block or break changes</div></div><span class="sw"></span></button>
@@ -385,7 +379,7 @@ ol.howto b{color:var(--on-surface)}
     <p>Your sessions, tags, notes and settings live only on this phone. The app holds no internet permission, shows no ads, and has no account or tracking.</p>
   </div>
   <button class="btn danger block mt" id="btn-erase">Erase all my data</button>
-  <p class="small center mt">Erasing removes your history, tags, notes and settings from this phone. A Pro purchase can be restored afterwards from the App Store.</p>
+  <p class="small center mt">Erasing removes your history, tags, notes and settings from this phone.</p>
 </section>
 
 <!-- ============ GUIDE ============ -->
@@ -395,30 +389,27 @@ ol.howto b{color:var(--on-surface)}
   <div class="guide-sec"><h4>The method, in plain words</h4><p>Work in blocks. Pick one thing, start a focus block — 25 minutes is the classic length — and do only that thing until the timer ends the block. Then stop, even mid-sentence, and take the short break. After a few blocks, take the long break. The point is not the numbers; it is that the timer, not your willpower, decides when to stop and when to rest.</p></div>
   <div class="guide-sec"><h4>The Focus tab</h4><p>Choose how many blocks to run, tag the run if you use tags, and start. A run plays its blocks and breaks end to end on its own. Pick “Until I stop” for open-ended days; the blocks keep cycling until you end the session.</p></div>
   <div class="guide-sec"><h4>The timer screen</h4><p>The big number counts down the current block or break. The bar shows the whole run's progress. Pause freezes the clock exactly. “End block” finishes the current block early and moves to its break — a block ended after at least a minute still counts the minutes you focused. “End session” stops the whole run. The screen may sleep; the timer reads the real clock, so it cannot drift.</p></div>
-  <div class="guide-sec"><h4>Lengths (Pro)</h4><p>The standard lengths are 25 / 5 / 15 with a long break every 4 blocks. Pro lets you set your own: focus blocks from 5 to 120 minutes, short breaks 1–30, long breaks 5–60, and a long break every 2–8 blocks. Shorter blocks suit restless days; longer ones suit deep work.</p></div>
-  <div class="guide-sec"><h4>Tags and notes (Pro)</h4><p>A tag names the kind of work — Work, Study, Writing, Coding, Reading, Design, Admin, Personal. Tag a run before it starts, or open any block in History and change its tag and add a note there: what the block was, what got done, what is next. Stats split your focus by tag, so you can see where the hours went.</p></div>
-  <div class="guide-sec"><h4>History and streaks</h4><p>Every block of a minute or more is logged with its planned and actual minutes. Today is always free to see. Your streak counts consecutive days with at least one logged block; it stays alive through today if you focused yesterday. Full history — every day, not just today — is part of Pro.</p></div>
-  <div class="guide-sec"><h4>Stats (Pro)</h4><p>The last 14 days as a chart, today's and yesterday's totals, this week's total, your average day over the last week, your best streak, all-time focus, and per-tag totals. All of it is computed on your phone from your own log.</p></div>
-  <div class="guide-sec"><h4>Pro</h4><p>Pro is a single $0.99 purchase — no subscription, ever. Buy it once on the Pro screen or in More and it turns Pro on permanently on this device. Restoring purchases brings it back on a new device signed into the same App Store account.</p></div>
-  <div class="guide-sec"><h4>Export and backup (Pro)</h4><p>Export writes your history as a CSV file — date, time, tag, planned and actual minutes, done or ended early, and your notes. Backup writes everything — history, lengths, settings — as one JSON file. Restore reads a backup file back in; the file is checked completely before anything is replaced, and a broken file changes nothing.</p></div>
+  <div class="guide-sec"><h4>Lengths</h4><p>The standard lengths are 25 / 5 / 15 with a long break every 4 blocks. You can set your own: focus blocks from 5 to 120 minutes, short breaks 1–30, long breaks 5–60, and a long break every 2–8 blocks. Shorter blocks suit restless days; longer ones suit deep work.</p></div>
+  <div class="guide-sec"><h4>Tags and notes</h4><p>A tag names the kind of work — Work, Study, Writing, Coding, Reading, Design, Admin, Personal. Tag a run before it starts, or open any block in History and change its tag and add a note there: what the block was, what got done, what is next. Stats split your focus by tag, so you can see where the hours went.</p></div>
+  <div class="guide-sec"><h4>History and streaks</h4><p>Every block of a minute or more is logged with its planned and actual minutes. Today is always free to see. Your streak counts consecutive days with at least one logged block; it stays alive through today if you focused yesterday. Full history — every day, not just today — is included.</p></div>
+  <div class="guide-sec"><h4>Stats</h4><p>The last 14 days as a chart, today's and yesterday's totals, this week's total, your average day over the last week, your best streak, all-time focus, and per-tag totals. All of it is computed on your phone from your own log.</p></div>
+  <div class="guide-sec"><h4>Everything included</h4><p>Focus Timer is paid once at download — $0.99, no subscription, no in-app purchases. Everything is included from the first open, permanently on this device.</p></div>
+  <div class="guide-sec"><h4>Export and backup</h4><p>Export writes your history as a CSV file — date, time, tag, planned and actual minutes, done or ended early, and your notes. Backup writes everything — history, lengths, settings — as one JSON file. Restore reads a backup file back in; the file is checked completely before anything is replaced, and a broken file changes nothing.</p></div>
   <div class="guide-sec"><h4>Your data</h4><p>All of your data stays on this phone — the app holds no internet permission, has no account, shows no ads and tracks nothing. Erase everything any time from More.</p></div>
 </section>
 
-<!-- ============ PRO ============ -->
+<!-- ============ INCLUDED ============ -->
 <section class="view" id="v-pro">
   <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
-  <h2 style="font-size:var(--fs-title)">Focus Timer Pro</h2>
+  <h2 style="font-size:var(--fs-title)">Focus Timer — Full Edition</h2>
   <div class="card">
     <h3>Your timer, your whole record</h3>
     <p>• <b>Your own lengths</b> — focus and breaks sized to your work.<br>• <b>Tags &amp; notes</b> — every block labelled and explained.<br>• <b>Full history</b> — every day, not just today.<br>• <b>Full stats</b> — 14-day chart, weekly totals, per-tag focus.<br>• <b>Export &amp; backup</b> — CSV and JSON files you own.</p>
-    <p>The free timer is never limited: standard lengths, unlimited rounds, today's history. Pro is for people who want the record to mean something.</p>
+    <p>Everything is included: standard lengths or your own, unlimited rounds, the full history and stats — nothing is held back.</p>
   </div>
   <div class="card">
-    <h3>$0.99 — once</h3>
-    <p>One payment. No subscription. Yours for good.<br>No ads. No account.</p>
-    <button class="btn primary block mt" id="btn-buy2">Unlock Pro — $0.99</button>
-    <button class="btn block mt" id="btn-restore2">Restore purchase</button>
-    <p class="status-line" id="buy-status2"></p>
+    <h3>$0.99 — once, everything included</h3>
+    <p>Paid once at download. No subscription, no in-app purchases. Yours for good.<br>No ads. No account.</p>
   </div>
 </section>
 
@@ -582,7 +573,7 @@ function renderFocus(){
     b.textContent = t === '' ? 'No tag' : t;
     b.setAttribute('data-tag', t);
     b.addEventListener('click', ()=>{
-      if(!isPro && t !== ''){ go('pro'); toast('Tags are part of Pro'); return; }
+      if(!isPro && t !== ''){ go('pro'); toast('Tags are included'); return; }
       selTag = t; renderFocus();
     });
     tc.appendChild(b);
@@ -595,7 +586,7 @@ function renderFocus(){
   $('plan-summary').textContent = planSummary(c, selRounds);
 }
 document.querySelectorAll('#dur-card [data-dur]').forEach(b=>b.addEventListener('click', ()=>{
-  if(!isPro){ go('pro'); toast('Your own lengths are part of Pro'); return; }
+  if(!isPro){ go('pro'); toast('Your own lengths are included'); return; }
   const parts = b.dataset.dur.split(','); const k = parts[0], d = Number(parts[1]);
   const lim = CFG_LIMITS[k];
   S.cfg[k] = Math.min(lim[1], Math.max(lim[0], S.cfg[k] + d));
@@ -836,12 +827,11 @@ function renderHistory(){
   } else {
     $('earlier-locked').classList.toggle('hidden', earlier.length === 0);
     if(earlier.length) $('earlier-locked-text').textContent = 'You have ' + earlier.length + (earlier.length === 1 ? ' earlier block' : ' earlier blocks') +
-      ' saved on this phone. Pro shows the whole record — and the stats that go with it.';
+      ' saved on this phone. Everything is included — the whole record and the stats that go with it.';
     else el.innerHTML = '<p class="small">No earlier blocks yet.</p>';
   }
 }
-$('btn-earlier-pro').addEventListener('click', ()=>go('pro'));
-$('row-stats').addEventListener('click', ()=>{ if(!isPro){ go('pro'); toast('Stats are part of Pro'); return; } go('stats'); });
+$('row-stats').addEventListener('click', ()=>{ if(!isPro){ go('pro'); toast('Stats are included'); return; } go('stats'); });
 function renderStats(){
   const bars = $('stats-bars'), labels = $('stats-barlabels'); bars.innerHTML = ''; labels.innerHTML = '';
   const days = [];
@@ -901,7 +891,7 @@ function renderSeTags(){
     b.textContent = t === '' ? 'No tag' : t;
     b.setAttribute('data-setag', t);
     b.addEventListener('click', ()=>{
-      if(!isPro){ go('pro'); toast('Tags are part of Pro'); return; }
+      if(!isPro){ go('pro'); toast('Tags are included'); return; }
       seTag = t; renderSeTags();
     });
     wrap.appendChild(b);
@@ -911,7 +901,7 @@ $('se-save').addEventListener('click', ()=>{
   const s = S.sessions.find(x=>x.id===seId); if(!s){ back(); return; }
   const note = $('se-note').value.slice(0,500);
   if(!isPro && (note !== (s.note||'') || seTag !== (s.tag||''))){
-    go('pro'); toast('Tags and notes are part of Pro'); return;
+    go('pro'); toast('Tags and notes are included'); return;
   }
   s.tag = seTag; s.note = note; save(); back(); toast('Block updated');
 });
@@ -920,7 +910,7 @@ $('se-delete').addEventListener('click', ()=>{
   S.sessions = S.sessions.filter(x=>x.id !== seId); save(); back(); toast('Block deleted');
 });
 
-/* ================= export / backup / restore (Pro) ================= */
+/* ================= export / backup / restore ================= */
 function download(name, text){
   const blob = new Blob([text], { type:'text/plain' });
   const a = document.createElement('a');
@@ -930,7 +920,7 @@ function download(name, text){
 }
 function csvCell(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
 $('btn-export-csv').addEventListener('click', ()=>{
-  if(!isPro){ go('pro'); toast('Export is part of Pro'); return; }
+  if(!isPro){ go('pro'); toast('Export is included'); return; }
   const rows = [['date','time','tag','planned_seconds','actual_seconds','completed','note']];
   S.sessions.forEach(s=>{ const d = new Date(s.ts);
     rows.push([dateStr(s.ts), d.toLocaleTimeString(), csvCell(s.tag||''), s.plannedSec, s.actualSec, s.completed ? 'yes' : 'no', csvCell(s.note||'')]); });
@@ -938,7 +928,7 @@ $('btn-export-csv').addEventListener('click', ()=>{
   toast('History exported as CSV');
 });
 $('btn-backup').addEventListener('click', ()=>{
-  if(!isPro){ go('pro'); toast('Backup is part of Pro'); return; }
+  if(!isPro){ go('pro'); toast('Backup is included'); return; }
   const payload = { app:'focustimer', version:1, exportedAt:new Date().toISOString(), data:S };
   download('focustimer-backup.json', JSON.stringify(payload, null, 2));
   toast('Backup saved');
@@ -953,7 +943,7 @@ function validateBackup(o){
 $('restore-file').addEventListener('change', (ev)=>{
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
   if(!f) return;
-  if(!isPro){ go('pro'); toast('Restore is part of Pro'); return; }
+  if(!isPro){ go('pro'); toast('Restore is included'); return; }
   const r = new FileReader();
   r.onload = ()=>{
     let o; try{ o = JSON.parse(r.result); }catch(e){ $('restore-status').textContent = 'That file is not a Focus Timer backup.'; return; }
@@ -969,7 +959,7 @@ $('restore-file').addEventListener('change', (ev)=>{
 </script>
 <script>
 /* ================= more / settings / entitlement ================= */
-function purchaseOwned(){ try{ return localStorage.getItem(LSPRO) === '1'; }catch(e){ return false; } }
+function purchaseOwned(){ return true; }
 function refreshEntitlement(){
   isPro = purchaseOwned();
   renderProState();
@@ -977,14 +967,8 @@ function refreshEntitlement(){
 function renderProState(){
   const t = $('pro-state-title'), sub = $('pro-state-sub');
   if(!t) return;
-  if(isPro){
-    t.textContent = 'Pro is on';
-    sub.textContent = 'Everything is unlocked on this device — your own lengths, tags and notes, full history, stats, export and backup. Thank you.';
-  } else {
-    t.textContent = 'Focus Timer is Free';
-    sub.textContent = 'Pro adds your own lengths, tags and notes, full history, stats and export — $0.99 once, no subscription.';
-  }
-  $('pro-buy-row').style.display = isPro ? 'none' : 'block';
+  t.textContent = 'Focus Timer — everything included';
+  sub.textContent = 'Everything is included on this device — your own lengths, tags and notes, full history, stats, export and backup. Thank you.';
 }
 function renderMore(){ refreshEntitlement(); syncToggles(); }
 function syncToggles(){
@@ -1010,45 +994,15 @@ $('btn-erase').addEventListener('click', ()=>{
 });
 
 
-/* ---------- billing (App Store billing via BillingBridge) ---------- */
-let billState = { status:'unknown', owned:false, price:null };
-let buyWatch = null;
-function setBuyStatus(msg){ ['buy-status','buy-status2'].forEach(id=>{ const el = $(id); if(el) el.textContent = msg; }); }
-window.__onBilling = function(json){
-  try{ billState = JSON.parse(json); }catch(e){ return; }
-  if(billState.owned){ try{ localStorage.setItem(LSPRO,'1'); }catch(e){} }
-  refreshEntitlement();
-  if(billState.owned){ setBuyStatus('Pro is on — thank you!'); if(buyWatch){ clearTimeout(buyWatch); buyWatch = null; } }
-};
-function billingAvailable(){ return typeof window.BillingBridge !== 'undefined'; }
-function buyPro(){
-  if(!billingAvailable()){ setBuyStatus('App Store isn\'t available here — nothing was charged. Open Focus Timer from App Store to unlock Pro.'); return; }
-  setBuyStatus('Opening App Store checkout…');
-  try{ BillingBridge.buy(); }catch(e){ setBuyStatus('App Store didn\'t respond — nothing was charged. Check your connection and try again.'); return; }
-  if(buyWatch) clearTimeout(buyWatch);
-  buyWatch = setTimeout(()=>{ if(!purchaseOwned())
-    setBuyStatus('App Store didn\'t respond — nothing was charged. If you completed a purchase, tap Restore purchase.'); }, 8000);
-}
-function restorePro(){
-  if(!billingAvailable()){ setBuyStatus('App Store isn\'t available here — open Focus Timer from App Store to restore.'); return; }
-  setBuyStatus('Checking App Store for your purchase…');
-  try{ BillingBridge.restore(); }catch(e){}
-  if(buyWatch) clearTimeout(buyWatch);
-  buyWatch = setTimeout(()=>{ if(!purchaseOwned())
-    setBuyStatus('No purchase found yet. If you just bought Pro, give the App Store a moment and tap Restore again.'); }, 8000);
-}
-$('btn-buy').addEventListener('click', buyPro);
-$('btn-buy2').addEventListener('click', buyPro);
-$('btn-restore').addEventListener('click', restorePro);
-$('btn-restore2').addEventListener('click', restorePro);
-window.__onNativeResume = function(){ rebaseToWall(); if(billingAvailable()){ try{ BillingBridge.refresh(); }catch(e){} } };
+/* ---------- billing removed — paid-upfront full edition, no IAP ---------- */
+window.__onBilling = function(json){};
+window.__onNativeResume = function(){ rebaseToWall(); };
 
 /* ================= init ================= */
 applySettings();
 refreshEntitlement();
 navStack = [{ view: S.settings.openOn === 'focus' ? 'focus' : 'home', scroll: 0 }];
 show();
-if(billingAvailable()){ try{ BillingBridge.refresh(); }catch(e){} }
 /* Harness/QC surface: */
 window.FT = { get state(){ return S; }, get pro(){ return isPro; }, get eng(){ return ENG; },
   buildPlan, startRun, elapsedNow, rebaseToWall, streakInfo, totals, focusOn,
